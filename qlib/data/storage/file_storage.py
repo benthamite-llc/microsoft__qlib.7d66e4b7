@@ -195,11 +195,6 @@ class FileInstrumentStorage(FileStorageMixin, InstrumentStorage):
     INSTRUMENT_END_FIELD = "end_datetime"
     SYMBOL_FIELD_NAME = "instrument"
 
-    def __init__(self, market: str, freq: str, provider_uri: dict = None, **kwargs):
-        super(FileInstrumentStorage, self).__init__(market, freq, **kwargs)
-        self._provider_uri = None if provider_uri is None else C.DataPathManager.format_provider_uri(provider_uri)
-        self.file_name = f"{market.lower()}.txt"
-
     def _read_instrument(self) -> Dict[InstKT, InstVT]:
         if not self.uri.exists():
             self._write_instrument()
@@ -237,11 +232,6 @@ class FileInstrumentStorage(FileStorageMixin, InstrumentStorage):
 
     def clear(self) -> None:
         self._write_instrument(data={})
-
-    @property
-    def data(self) -> Dict[InstKT, InstVT]:
-        self.check()
-        return self._read_instrument()
 
     def __setitem__(self, k: InstKT, v: InstVT) -> None:
         inst = self._read_instrument()
