@@ -23,7 +23,7 @@ from ...contrib.model.pytorch_lstm import LSTMModel
 from ...contrib.model.pytorch_gru import GRUModel
 
 
-class GATs(Model):
+class GATs():
     """GATs Model
 
     Parameters
