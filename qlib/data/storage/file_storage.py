@@ -73,7 +73,7 @@ class FileStorageMixin:
             raise ValueError(f"{self.storage_name} not exists: {self.uri}")
 
 
-class FileCalendarStorage(FileStorageMixin, CalendarStorage):
+class FileCalendarStorage(CalendarStorage):
     def __init__(self, freq: str, future: bool, provider_uri: dict = None, **kwargs):
         super(FileCalendarStorage, self).__init__(freq, future, **kwargs)
         self.future = future
