@@ -56,12 +56,6 @@ class FileStorageMixin:
         setattr(self, _v, freq_l)
         return freq_l
 
-    @property
-    def uri(self) -> Path:
-        if self.freq not in self.support_freq:
-            raise ValueError(f"{self.storage_name}: {self.provider_uri} does not contain data for {self.freq}")
-        return self.dpm.get_data_uri(self.freq).joinpath(f"{self.storage_name}s", self.file_name)
-
     def check(self):
         """check self.uri
 
