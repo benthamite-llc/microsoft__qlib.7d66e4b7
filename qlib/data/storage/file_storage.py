@@ -195,27 +195,13 @@ class FileInstrumentStorage(FileStorageMixin, InstrumentStorage):
     INSTRUMENT_END_FIELD = "end_datetime"
     SYMBOL_FIELD_NAME = "instrument"
 
-    def __init__(self, market: str, freq: str, provider_uri: dict = None, **kwargs):
-        super(FileInstrumentStorage, self).__init__(market, freq, **kwargs)
-        self._provider_uri = None if provider_uri is None else C.DataPathManager.format_provider_uri(provider_uri)
-        self.file_name = f"{market.lower()}.txt"
+    def clear(self) -> None:
+        self._write_instrument(data={})
 
-    def _read_instrument(self) -> Dict[InstKT, InstVT]:
-        if not self.uri.exists():
-            self._write_instrument()
-
-        _instruments = dict()
-        df = pd.read_csv(
-            self.uri,
-            sep="\t",
-            usecols=[0, 1, 2],
-            names=[self.SYMBOL_FIELD_NAME, self.INSTRUMENT_START_FIELD, self.INSTRUMENT_END_FIELD],
-            dtype={self.SYMBOL_FIELD_NAME: str},
-            parse_dates=[self.INSTRUMENT_START_FIELD, self.INSTRUMENT_END_FIELD],
-        )
-        for row in df.itertuples(index=False):
-            _instruments.setdefault(row[0], []).append((row[1], row[2]))
-        return _instruments
+    @property
+    def data(self) -> Dict[InstKT, InstVT]:
+        self.check()
+        return self._read_instrument()
 
     def _write_instrument(self, data: Dict[InstKT, InstVT] = None) -> None:
         if not data:
@@ -235,18 +221,17 @@ class FileInstrumentStorage(FileStorageMixin, InstrumentStorage):
         )
         df.to_csv(self.uri, sep="\t", encoding="utf-8", header=False, index=False)
 
-    def clear(self) -> None:
-        self._write_instrument(data={})
+    def __init__(self, market: str, freq: str, provider_uri: dict = None, **kwargs):
+        super(FileInstrumentStorage, self).__init__(market, freq, **kwargs)
+        self._provider_uri = None if provider_uri is None else C.DataPathManager.format_provider_uri(provider_uri)
+        self.file_name = f"{market.lower()}.txt"
 
-    @property
-    def data(self) -> Dict[InstKT, InstVT]:
+    def __len__(self) -> int:
+        return len(self.data)
+
+    def __getitem__(self, k: InstKT) -> InstVT:
         self.check()
-        return self._read_instrument()
-
-    def __setitem__(self, k: InstKT, v: InstVT) -> None:
-        inst = self._read_instrument()
-        inst[k] = v
-        self._write_instrument(inst)
+        return self._read_instrument()[k]
 
     def __delitem__(self, k: InstKT) -> None:
         self.check()
@@ -254,9 +239,22 @@ class FileInstrumentStorage(FileStorageMixin, InstrumentStorage):
         del inst[k]
         self._write_instrument(inst)
 
-    def __getitem__(self, k: InstKT) -> InstVT:
-        self.check()
-        return self._read_instrument()[k]
+    def _read_instrument(self) -> Dict[InstKT, InstVT]:
+        if not self.uri.exists():
+            self._write_instrument()
+
+        _instruments = dict()
+        df = pd.read_csv(
+            self.uri,
+            sep="\t",
+            usecols=[0, 1, 2],
+            names=[self.SYMBOL_FIELD_NAME, self.INSTRUMENT_START_FIELD, self.INSTRUMENT_END_FIELD],
+            dtype={self.SYMBOL_FIELD_NAME: str},
+            parse_dates=[self.INSTRUMENT_START_FIELD, self.INSTRUMENT_END_FIELD],
+        )
+        for row in df.itertuples(index=False):
+            _instruments.setdefault(row[0], []).append((row[1], row[2]))
+        return _instruments
 
     def update(self, *args, **kwargs) -> None:
         if len(args) > 1:
@@ -278,8 +276,10 @@ class FileInstrumentStorage(FileStorageMixin, InstrumentStorage):
 
         self._write_instrument(inst)
 
-    def __len__(self) -> int:
-        return len(self.data)
+    def __setitem__(self, k: InstKT, v: InstVT) -> None:
+        inst = self._read_instrument()
+        inst[k] = v
+        self._write_instrument(inst)
 
 
 class FileFeatureStorage(FileStorageMixin, FeatureStorage):
