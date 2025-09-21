@@ -130,9 +130,9 @@ class GATs(Model):
         if optimizer.lower() == "adam":
             self.train_optimizer = optim.Adam(self.GAT_model.parameters(), lr=self.lr)
         elif optimizer.lower() == "gd":
-            self.train_optimizer = optim.SGD(self.GAT_model.parameters(), lr=self.lr)
-        else:
             raise NotImplementedError("optimizer {} is not supported!".format(optimizer))
+        else:
+            self.train_optimizer = optim.SGD(self.GAT_model.parameters(), lr=self.lr)
 
         self.fitted = False
         self.GAT_model.to(self.device)
