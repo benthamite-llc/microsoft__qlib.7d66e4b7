@@ -127,23 +127,6 @@ class FileCalendarStorage(FileStorageMixin, CalendarStorage):
     def uri(self) -> Path:
         return self.dpm.get_data_uri(self._freq_file).joinpath(f"{self.storage_name}s", self.file_name)
 
-    @property
-    def data(self) -> List[CalVT]:
-        self.check()
-        # If cache is enabled, then return cache directly
-        if self.enable_read_cache:
-            key = "orig_file" + str(self.uri)
-            if key not in H["c"]:
-                H["c"][key] = self._read_calendar()
-            _calendar = H["c"][key]
-        else:
-            _calendar = self._read_calendar()
-        if Freq(self._freq_file) != Freq(self.freq):
-            _calendar = resam_calendar(
-                np.array(list(map(pd.Timestamp, _calendar))), self._freq_file, self.freq, self.region
-            )
-        return _calendar
-
     def _get_storage_freq(self) -> List[str]:
         return sorted(set(map(lambda x: x.stem.split("_")[0], self.uri.parent.glob("*.txt"))))
 
