@@ -4,7 +4,7 @@ from ...log import TimeInspector
 from ...data.dataset.processor import Processor, get_group_columns
 
 
-class ConfigSectionProcessor(Processor):
+class ConfigSectionProcessor():
     """
     This processor is designed for Alpha158. And will be replaced by simple processors in the future
     """
